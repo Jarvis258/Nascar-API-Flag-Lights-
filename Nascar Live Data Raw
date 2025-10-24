@@ -1,0 +1,20 @@
+platform: rest
+    name: "NASCAR Live Data Raw"
+    unique_id: nascar_live_data_raw
+    resource: https://cf.nascar.com/live/feeds/live-feed.json
+    scan_interval: 5
+    value_template: "{{ value_json.flag_state }}"
+    json_attributes:
+      - "lap_number"
+      - "laps_to_go"
+      - "stage_num"
+      - "run_name"
+      - "run_type"
+      - "comment"
+      - "elapsed_time"
+      - "time_of_day"
+      - "track_name"
+      - "track_length"
+      - "cars"
+      - "average_running_position"
+      - "average_speed"
