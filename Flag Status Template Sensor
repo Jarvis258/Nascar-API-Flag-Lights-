@@ -1,0 +1,36 @@
+      # NASCAR Flag Status Template Sensor 
+      - name: "NASCAR Flag Status"
+        unique_id: nascar_flag_status_friendly
+        state: >
+          {% set flag_map = {
+              1: 'Green',
+              2: 'Yellow',
+              4: 'Red',
+              8: 'Checkered',
+              9: 'No Live Race',
+              16: 'White',
+              } %}
+          {% set state_num = states('sensor.nascar_live_data_raw') %}
+          {{ flag_map.get(state_num | int(0), 'Unknown') }}
+        attributes:
+          flag_state_number: "{{ states('sensor.nascar_live_data_raw') | int(0) }}"
+          lap_number: "{{ state_attr('sensor.nascar_live_data_raw', 'lap_number') }}"
+          laps_to_go: "{{ state_attr('sensor.nascar_live_data_raw', 'laps_to_go') }}"
+          stage_num: "{{ state_attr('sensor.nascar_live_data_raw', 'stage_num') }}"
+          run_name: "{{ state_attr('sensor.nascar_live_data_raw', 'run_name') }}"
+          run_type: "{{ state_attr('sensor.nascar_live_data_raw', 'run_type') }}"
+          comment: "{{ state_attr('sensor.nascar_live_data_raw', 'comment') }}"
+          cars: "{{ state_attr('sensor.nascar_live_data_raw', 'cars') }}"
+          leader: >
+            {% set cars = state_attr('sensor.nascar_live_data_raw', 'cars') %}
+            {% if cars and cars | count > 0 %}
+              {{ cars[0].driver_name }}
+            {% else %}
+              N/A
+            {% endif %}
+          track_length: "{{ state_attr('sensor.nascar_live_data_raw', 'track_length') }} miles"
+          elapsed_time: "{{ state_attr('sensor.nascar_live_data_raw', 'elapsed_time') | int(0) | timestamp_custom('%H:%M:%S', false) }}"
+          time_of_day: >
+            {% set midnight = now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp() %}
+            {% set time_today = midnight + state_attr('sensor.nascar_live_data_raw', 'time_of_day') | int(0) %}
+            {{ time_today | timestamp_custom('%-I:%M %p') }}
